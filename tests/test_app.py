@@ -59,8 +59,10 @@ def test_preview_does_not_advance_or_log():
 
 
 def test_ledger_and_reports():
-    for _ in range(5):
-        client.post("/api/step")
+    # Play to the end so interventions are recorded regardless of which snapshot is the default.
+    st = client.post("/api/step").json()
+    while not st["finished"]:
+        st = client.post("/api/step").json()
     ledger = client.get("/api/ledger").json()
     assert ledger["verified"] is True
     assert len(ledger["entries"]) > 0

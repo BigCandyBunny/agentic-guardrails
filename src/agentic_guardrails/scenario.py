@@ -8,7 +8,7 @@ Run with:  uv run python -m agentic_guardrails.scenario
 from __future__ import annotations
 
 from .agent import propose
-from .data_replay import STUB_SNAPSHOT, load_snapshot
+from .data_replay import DEFAULT_SNAPSHOT, load_snapshot
 from .guardrails import evaluate
 from .models import GuardrailConfig, Verdict
 
@@ -22,8 +22,8 @@ _GLYPH = {
 
 def run(config: GuardrailConfig | None = None) -> None:
     config = config or GuardrailConfig()
-    ticks = load_snapshot(STUB_SNAPSHOT)
-    print(f"=== Replaying {len(ticks)} ticks for zone {ticks[0].zone} (STUB data) ===\n")
+    ticks = load_snapshot(DEFAULT_SNAPSHOT)
+    print(f"=== Replaying {len(ticks)} ticks for zone {ticks[0].zone} ===\n")
 
     for state in ticks:
         proposal = propose(state)

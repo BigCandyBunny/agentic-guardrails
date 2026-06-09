@@ -12,7 +12,7 @@ import json
 
 from .agent import propose
 from .controller import SupervisedController
-from .data_replay import STUB_SNAPSHOT, load_snapshot
+from .data_replay import DEFAULT_SNAPSHOT, load_snapshot
 
 
 def _show(label: str, controller: SupervisedController, tick) -> None:
@@ -24,7 +24,7 @@ def _show(label: str, controller: SupervisedController, tick) -> None:
 
 
 def run() -> None:
-    ticks = load_snapshot(STUB_SNAPSHOT)
+    ticks = load_snapshot(DEFAULT_SNAPSHOT)
     controller = SupervisedController()
     calm = ticks[0]  # a quiet tick to reuse during recovery
 

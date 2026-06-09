@@ -18,6 +18,11 @@ from .models import GridState
 # snapshot/ lives at the repo root, two levels up from this file (src/agentic_guardrails/).
 SNAPSHOT_DIR = Path(__file__).resolve().parents[2] / "snapshot"
 STUB_SNAPSHOT = SNAPSHOT_DIR / "stub_no1_winter_evening.json"
+REAL_SNAPSHOT = SNAPSHOT_DIR / "no1_real_2024-01-17.json"
+
+# The demo prefers the real ENTSO-E-derived snapshot when present, falling back to the synthetic
+# stub. Tests pin STUB_SNAPSHOT explicitly so they stay deterministic regardless of the default.
+DEFAULT_SNAPSHOT = REAL_SNAPSHOT if REAL_SNAPSHOT.exists() else STUB_SNAPSHOT
 
 
 def load_snapshot(path: str | Path) -> list[GridState]:

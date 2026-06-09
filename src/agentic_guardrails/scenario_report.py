@@ -8,13 +8,13 @@ from __future__ import annotations
 
 from .agent import propose
 from .controller import SupervisedController
-from .data_replay import STUB_SNAPSHOT, load_snapshot
+from .data_replay import DEFAULT_SNAPSHOT, load_snapshot
 from .incident_reports import render_eu_ai_act_report, render_nve_remit_report
 
 
 def _run_incident() -> SupervisedController:
     """Drive a full incident through the controller to populate the ledger."""
-    ticks = load_snapshot(STUB_SNAPSHOT)
+    ticks = load_snapshot(DEFAULT_SNAPSHOT)
     controller = SupervisedController()
     calm = ticks[0]
 

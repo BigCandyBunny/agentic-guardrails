@@ -62,13 +62,19 @@ presentation.
 
 ## Real data
 
-`fetch_snapshots.py` (added in Phase 1) performs a one-time pull from ENTSO-E (free token),
-Statnett, eSett, and MET Norway into `snapshot/`. Set your token in `.env`:
+The default snapshot (`snapshot/no1_real_2024-01-17.json`, 24 hourly ticks) is built from
+**real ENTSO-E Actual Total Load** for NO1. Regenerate it or fetch another day/zone with a free
+token in `.env`:
 
 ```
 ENTSOE_API_TOKEN=...
 ```
+```bash
+uv run python fetch_snapshots.py --zone NO1 --date 2024-01-17
+```
 
-> Household-level AMS (Elhub) data is not publicly accessible; the asset fleet is
-> calibrated-synthetic. Incident reports are structurally faithful but **illustrative** —
-> not certified legal conformance. See `PLAN.md` §3 and §7.
+> **What's real vs. modelled:** transformer load is the real ENTSO-E demand curve (normalised so
+> the peak maps to ~112% local overload). Cross-zonal capacity, frequency, and the EV ceiling are
+> modelled and calibrated to that curve — individual residential AMS (Elhub) data is not publicly
+> accessible. Incident reports are structurally faithful but **illustrative**, not certified legal
+> conformance. See `PLAN.md` §3 and §7.

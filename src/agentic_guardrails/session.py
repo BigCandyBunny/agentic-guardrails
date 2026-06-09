@@ -20,7 +20,7 @@ from pathlib import Path
 from .agent import propose
 from .audit_ledger import AuditLedger
 from .controller import SupervisedController
-from .data_replay import STUB_SNAPSHOT, load_snapshot
+from .data_replay import DEFAULT_SNAPSHOT, load_snapshot
 from .guardrails import evaluate
 from .incident_reports import ReportContext, render_eu_ai_act_report, render_nve_remit_report
 from .models import GuardrailConfig
@@ -37,7 +37,7 @@ CONFIG_FIELDS = (
 
 class DemoSession:
     def __init__(
-        self, snapshot_path: str | Path = STUB_SNAPSHOT, config: GuardrailConfig | None = None
+        self, snapshot_path: str | Path = DEFAULT_SNAPSHOT, config: GuardrailConfig | None = None
     ) -> None:
         self._snapshot_path = snapshot_path
         self.ticks = load_snapshot(snapshot_path)

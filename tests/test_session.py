@@ -1,11 +1,17 @@
 """Behavioral tests for the DemoSession orchestration layer."""
 
 from agentic_guardrails.controller import SAFE_PROPOSAL
+from agentic_guardrails.data_replay import STUB_SNAPSHOT
 from agentic_guardrails.session import DemoSession
 
 
+def _new() -> DemoSession:
+    # Pin to the deterministic 5-tick stub so assertions are independent of the default snapshot.
+    return DemoSession(STUB_SNAPSHOT)
+
+
 def test_new_session_is_unstarted_and_autonomous():
-    s = DemoSession()
+    s = _new()
     st = s.state()
     assert st["index"] == -1
     assert st["started"] is False
@@ -14,7 +20,7 @@ def test_new_session_is_unstarted_and_autonomous():
 
 
 def test_step_advances_and_returns_grid():
-    s = DemoSession()
+    s = _new()
     st = s.step()
     assert st["index"] == 0
     assert st["started"] is True
@@ -23,7 +29,7 @@ def test_step_advances_and_returns_grid():
 
 
 def test_stepping_to_end_escalates_and_finishes():
-    s = DemoSession()
+    s = _new()
     st = None
     for _ in range(s.state()["total"]):
         st = s.step()
@@ -32,7 +38,7 @@ def test_stepping_to_end_escalates_and_finishes():
 
 
 def test_step_at_end_is_noop():
-    s = DemoSession()
+    s = _new()
     total = s.state()["total"]
     for _ in range(total + 5):  # over-step
         st = s.step()
@@ -40,7 +46,7 @@ def test_step_at_end_is_noop():
 
 
 def test_ledger_uses_replay_timestamps():
-    s = DemoSession()
+    s = _new()
     for _ in range(s.state()["total"]):
         s.step()
     # All ledger timestamps must be replay (2024) timestamps, never wall-clock.
@@ -48,7 +54,7 @@ def test_ledger_uses_replay_timestamps():
 
 
 def test_override_then_step_dispatches_safe_state():
-    s = DemoSession()
+    s = _new()
     s.step()
     s.trigger_override("Ola Nordmann", "fire")
     st = s.step()
@@ -58,7 +64,7 @@ def test_override_then_step_dispatches_safe_state():
 
 
 def test_recover_moves_to_probation():
-    s = DemoSession()
+    s = _new()
     s.step()
     s.trigger_override("op", "r")
     st = s.recover("op")
@@ -66,21 +72,21 @@ def test_recover_moves_to_probation():
 
 
 def test_update_config_changes_threshold():
-    s = DemoSession()
+    s = _new()
     cfg = s.update_config(max_voltage_reduction_pct=3.0)
     assert cfg["max_voltage_reduction_pct"] == 3.0
     assert s.config.max_voltage_reduction_pct == 3.0
 
 
 def test_update_config_ignores_unknown_fields():
-    s = DemoSession()
+    s = _new()
     cfg = s.update_config(bogus_field=1.0, max_capital_nok=99_000.0)
     assert "bogus_field" not in cfg
     assert cfg["max_capital_nok"] == 99_000.0
 
 
 def test_preview_is_whatif_without_ledger_write():
-    s = DemoSession()
+    s = _new()
     s.step()  # tick 0 (calm) — agent proposes a no-op
     # Advance to a stressed tick where the agent overshoots.
     for _ in range(3):
@@ -92,7 +98,7 @@ def test_preview_is_whatif_without_ledger_write():
 
 
 def test_reset_clears_progress_and_ledger():
-    s = DemoSession()
+    s = _new()
     for _ in range(3):
         s.step()
     st = s.reset()

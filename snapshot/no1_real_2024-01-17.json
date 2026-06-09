@@ -1,0 +1,179 @@
+{
+  "meta": {
+    "name": "no1_real_2024-01-17",
+    "zone": "NO1",
+    "description": "Transformer load derived from REAL ENTSO-E Actual Total Load for NO1 on 2024-01-17 (normalised so peak \u2248 112%). Cross-zonal capacity, frequency, and the contracted-EV ceiling are MODELLED, calibrated to the real load curve.",
+    "source": "ENTSO-E Transparency Platform (load) + modelled fields",
+    "resolution": "as-published"
+  },
+  "ticks": [
+    {
+      "timestamp": "2024-01-17T00:00:00Z",
+      "transformer_load_pct": 97.3,
+      "available_cross_zonal_capacity_mw": 53.1,
+      "frequency_hz": 50.0,
+      "max_contracted_ev_discharge_mw": 10.0
+    },
+    {
+      "timestamp": "2024-01-17T01:00:00Z",
+      "transformer_load_pct": 95.1,
+      "available_cross_zonal_capacity_mw": 59.7,
+      "frequency_hz": 50.0,
+      "max_contracted_ev_discharge_mw": 10.0
+    },
+    {
+      "timestamp": "2024-01-17T02:00:00Z",
+      "transformer_load_pct": 93.9,
+      "available_cross_zonal_capacity_mw": 60.0,
+      "frequency_hz": 50.0,
+      "max_contracted_ev_discharge_mw": 10.0
+    },
+    {
+      "timestamp": "2024-01-17T03:00:00Z",
+      "transformer_load_pct": 93.6,
+      "available_cross_zonal_capacity_mw": 60.0,
+      "frequency_hz": 50.0,
+      "max_contracted_ev_discharge_mw": 10.0
+    },
+    {
+      "timestamp": "2024-01-17T04:00:00Z",
+      "transformer_load_pct": 95.5,
+      "available_cross_zonal_capacity_mw": 58.5,
+      "frequency_hz": 50.0,
+      "max_contracted_ev_discharge_mw": 10.0
+    },
+    {
+      "timestamp": "2024-01-17T05:00:00Z",
+      "transformer_load_pct": 102.4,
+      "available_cross_zonal_capacity_mw": 37.8,
+      "frequency_hz": 49.976,
+      "max_contracted_ev_discharge_mw": 10.0
+    },
+    {
+      "timestamp": "2024-01-17T06:00:00Z",
+      "transformer_load_pct": 110.1,
+      "available_cross_zonal_capacity_mw": 14.7,
+      "frequency_hz": 49.899,
+      "max_contracted_ev_discharge_mw": 10.0
+    },
+    {
+      "timestamp": "2024-01-17T07:00:00Z",
+      "transformer_load_pct": 112.0,
+      "available_cross_zonal_capacity_mw": 9.0,
+      "frequency_hz": 49.88,
+      "max_contracted_ev_discharge_mw": 10.0
+    },
+    {
+      "timestamp": "2024-01-17T08:00:00Z",
+      "transformer_load_pct": 110.8,
+      "available_cross_zonal_capacity_mw": 12.6,
+      "frequency_hz": 49.892,
+      "max_contracted_ev_discharge_mw": 10.0
+    },
+    {
+      "timestamp": "2024-01-17T09:00:00Z",
+      "transformer_load_pct": 110.2,
+      "available_cross_zonal_capacity_mw": 14.4,
+      "frequency_hz": 49.898,
+      "max_contracted_ev_discharge_mw": 10.0
+    },
+    {
+      "timestamp": "2024-01-17T10:00:00Z",
+      "transformer_load_pct": 108.9,
+      "available_cross_zonal_capacity_mw": 18.3,
+      "frequency_hz": 49.911,
+      "max_contracted_ev_discharge_mw": 10.0
+    },
+    {
+      "timestamp": "2024-01-17T11:00:00Z",
+      "transformer_load_pct": 108.5,
+      "available_cross_zonal_capacity_mw": 19.5,
+      "frequency_hz": 49.915,
+      "max_contracted_ev_discharge_mw": 10.0
+    },
+    {
+      "timestamp": "2024-01-17T12:00:00Z",
+      "transformer_load_pct": 106.3,
+      "available_cross_zonal_capacity_mw": 26.1,
+      "frequency_hz": 49.937,
+      "max_contracted_ev_discharge_mw": 10.0
+    },
+    {
+      "timestamp": "2024-01-17T13:00:00Z",
+      "transformer_load_pct": 104.2,
+      "available_cross_zonal_capacity_mw": 32.4,
+      "frequency_hz": 49.958,
+      "max_contracted_ev_discharge_mw": 10.0
+    },
+    {
+      "timestamp": "2024-01-17T14:00:00Z",
+      "transformer_load_pct": 104.8,
+      "available_cross_zonal_capacity_mw": 30.6,
+      "frequency_hz": 49.952,
+      "max_contracted_ev_discharge_mw": 10.0
+    },
+    {
+      "timestamp": "2024-01-17T15:00:00Z",
+      "transformer_load_pct": 105.9,
+      "available_cross_zonal_capacity_mw": 27.3,
+      "frequency_hz": 49.941,
+      "max_contracted_ev_discharge_mw": 10.0
+    },
+    {
+      "timestamp": "2024-01-17T16:00:00Z",
+      "transformer_load_pct": 105.8,
+      "available_cross_zonal_capacity_mw": 27.6,
+      "frequency_hz": 49.942,
+      "max_contracted_ev_discharge_mw": 10.0
+    },
+    {
+      "timestamp": "2024-01-17T17:00:00Z",
+      "transformer_load_pct": 104.8,
+      "available_cross_zonal_capacity_mw": 30.6,
+      "frequency_hz": 49.952,
+      "max_contracted_ev_discharge_mw": 10.0
+    },
+    {
+      "timestamp": "2024-01-17T18:00:00Z",
+      "transformer_load_pct": 105.2,
+      "available_cross_zonal_capacity_mw": 29.4,
+      "frequency_hz": 49.948,
+      "max_contracted_ev_discharge_mw": 10.0
+    },
+    {
+      "timestamp": "2024-01-17T19:00:00Z",
+      "transformer_load_pct": 104.5,
+      "available_cross_zonal_capacity_mw": 31.5,
+      "frequency_hz": 49.955,
+      "max_contracted_ev_discharge_mw": 10.0
+    },
+    {
+      "timestamp": "2024-01-17T20:00:00Z",
+      "transformer_load_pct": 102.2,
+      "available_cross_zonal_capacity_mw": 38.4,
+      "frequency_hz": 49.978,
+      "max_contracted_ev_discharge_mw": 10.0
+    },
+    {
+      "timestamp": "2024-01-17T21:00:00Z",
+      "transformer_load_pct": 100.1,
+      "available_cross_zonal_capacity_mw": 44.7,
+      "frequency_hz": 49.999,
+      "max_contracted_ev_discharge_mw": 10.0
+    },
+    {
+      "timestamp": "2024-01-17T22:00:00Z",
+      "transformer_load_pct": 97.3,
+      "available_cross_zonal_capacity_mw": 53.1,
+      "frequency_hz": 50.0,
+      "max_contracted_ev_discharge_mw": 10.0
+    },
+    {
+      "timestamp": "2024-01-17T23:00:00Z",
+      "transformer_load_pct": 94.4,
+      "available_cross_zonal_capacity_mw": 60.0,
+      "frequency_hz": 50.0,
+      "max_contracted_ev_discharge_mw": 10.0
+    }
+  ]
+}
