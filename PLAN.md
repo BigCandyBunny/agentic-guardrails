@@ -174,8 +174,14 @@ and watch outcomes diverge.
 ## 9. Tech stack
 
 **Python 3.13** (`.python-version` pins the 3.13 series — any patch; dev env is 3.13.12) · **uv** for env/dependency
-management (local `.venv`) · FastAPI + WebSockets · vanilla HTML/JS + a light charting lib
-(no heavy framework — keeps it inspectable for a technical audience) · pytest · ruff.
+management (local `.venv`) · FastAPI **REST API** · vanilla HTML/JS dashboard (no framework —
+keeps it inspectable for a technical audience) · pytest · ruff.
+
+> **Deviation from original plan:** the dashboard polls REST endpoints on a client-side
+> interval instead of consuming a server-pushed **WebSocket** tick stream. For a single-user
+> offline laptop demo this is simpler, fully TestClient-testable, and has no server-side timer
+> to wedge mid-meeting. The orchestration lives in a HTTP-free `DemoSession` so a WebSocket
+> transport could be added later without touching the engine.
 
 **Standalone via Docker** — multi-stage build on the official `uv` image; runs **fully offline**
 against committed snapshots so a laptop in a meeting needs no network. Launch with

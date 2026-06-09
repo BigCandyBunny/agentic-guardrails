@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agentic Guardrails Demonstrator</title>
+<style>
+  :root {
+    --bg:#0f1419; --panel:#1a2129; --panel2:#212a34; --ink:#e6edf3; --muted:#8b98a5;
+    --line:#2d3742; --accent:#4ea1ff; --pass:#3fb950; --clamp:#d29922; --block:#f85149;
+    --escalate:#ff7b72; --override:#bc8cff;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink);
+    font:14px/1.45 ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,sans-serif; }
+  header { padding:12px 20px; border-bottom:1px solid var(--line); display:flex;
+    align-items:center; gap:16px; background:var(--panel); }
+  header h1 { font-size:16px; margin:0; font-weight:650; }
+  .banner { background:#3a2a00; color:#ffd479; font-size:12px; padding:6px 20px;
+    border-bottom:1px solid var(--line); }
+  .badge { padding:3px 10px; border-radius:20px; font-weight:650; font-size:12px; }
+  .state-AUTONOMOUS { background:#103a1c; color:var(--pass); }
+  .state-MANUAL_OVERRIDE { background:#3a1414; color:var(--block); }
+  .state-PROBATIONARY { background:#2a2240; color:var(--override); }
+  .controls { display:flex; gap:8px; flex-wrap:wrap; padding:12px 20px;
+    border-bottom:1px solid var(--line); background:var(--panel); align-items:center; }
+  button { background:var(--panel2); color:var(--ink); border:1px solid var(--line);
+    padding:7px 13px; border-radius:7px; cursor:pointer; font-size:13px; }
+  button:hover { border-color:var(--accent); }
+  button.danger { border-color:#5a2020; color:var(--block); }
+  button.primary { background:#13315c; border-color:var(--accent); }
+  .grid { display:grid; grid-template-columns:1.1fr 1.2fr 0.9fr; gap:14px; padding:14px 20px; }
+  .panel { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:14px; }
+  .panel h2 { font-size:12px; text-transform:uppercase; letter-spacing:.06em;
+    color:var(--muted); margin:0 0 10px; }
+  .metric { display:flex; justify-content:space-between; padding:4px 0; border-bottom:1px dotted var(--line); }
+  .metric .v { font-variant-numeric:tabular-nums; font-weight:600; }
+  table { width:100%; border-collapse:collapse; font-size:12.5px; }
+  td,th { text-align:left; padding:4px 6px; border-bottom:1px solid var(--line); }
+  th { color:var(--muted); font-weight:600; }
+  .clamped { color:var(--clamp); }
+  .v-PASS{color:var(--pass)} .v-CLAMP{color:var(--clamp)} .v-BLOCK{color:var(--block)} .v-ESCALATE{color:var(--escalate)}
+  .disp { font-weight:700; padding:4px 10px; border-radius:6px; display:inline-block; }
+  .disp-EXECUTE{background:#103a1c;color:var(--pass)}
+  .disp-EXECUTE_MODIFIED{background:#3a2f00;color:var(--clamp)}
+  .disp-HALT_AND_ESCALATE{background:#3a1414;color:var(--escalate)}
+  .disp-OVERRIDE_SAFE_MODE{background:#2a2240;color:var(--override)}
+  #log { max-height:340px; overflow-y:auto; }
+  .logentry { padding:6px 8px; border-bottom:1px solid var(--line); font-size:12.5px; }
+  .logentry .ts { color:var(--muted); font-size:11px; }
+  .editor label { display:block; margin:8px 0 2px; color:var(--muted); font-size:12px; }
+  .editor input { width:100%; background:var(--bg); border:1px solid var(--line); color:var(--ink);
+    padding:6px; border-radius:6px; font-variant-numeric:tabular-nums; }
+  .hint { color:var(--muted); font-size:11.5px; margin-top:8px; }
+  #reportModal { position:fixed; inset:0; background:rgba(0,0,0,.6); display:none; padding:40px; }
+  #reportModal .box { background:var(--panel); border:1px solid var(--line); border-radius:10px;
+    max-width:900px; margin:0 auto; height:100%; display:flex; flex-direction:column; }
+  #reportModal pre { overflow:auto; padding:18px; margin:0; white-space:pre-wrap;
+    font:12.5px/1.5 ui-monospace,Menlo,Consolas,monospace; }
+  .modalbar { padding:10px 14px; border-bottom:1px solid var(--line); display:flex;
+    justify-content:space-between; align-items:center; }
+</style>
+</head>
+<body>
+<header>
+  <h1>⚡ Agentic Guardrails Demonstrator</h1>
+  <span>zone <b id="zone">–</b></span>
+  <span>tick <b id="tick">–</b></span>
+  <span>replay <b id="ts">–</b></span>
+  <span id="stateBadge" class="badge state-AUTONOMOUS">AUTONOMOUS</span>
+</header>
+<div class="banner">⚠️ Demonstration tool — synthetic stub data; incident reports are illustrative, not certified regulatory submissions.</div>
+
+<div class="controls">
+  <button id="play" class="primary">▶ Play</button>
+  <button id="step">⏭ Step</button>
+  <button id="reset">⟲ Reset</button>
+  <span style="flex:1"></span>
+  <button id="override" class="danger">🛑 Emergency Override</button>
+  <button id="recover">✅ Clear &amp; Recover</button>
+  <span style="flex:1"></span>
+  <button data-report="nve">📄 NVE/REMIT report</button>
+  <button data-report="eu">📄 EU AI Act report</button>
+  <button id="ledgerBtn">🔗 Verify ledger</button>
+</div>
+
+<div class="grid">
+  <section class="panel">
+    <h2>Control room</h2>
+    <div class="metric"><span>Transformer load</span><span class="v" id="load">–</span></div>
+    <div class="metric"><span>Grid frequency</span><span class="v" id="freq">–</span></div>
+    <div class="metric"><span>Cross-zonal capacity</span><span class="v" id="cap">–</span></div>
+    <div class="metric"><span>Disposition</span><span id="disp">–</span></div>
+    <div class="metric"><span>Note</span><span class="v" id="summary" style="font-weight:400">–</span></div>
+    <h2 style="margin-top:16px">Agent proposal → dispatched</h2>
+    <table id="proposal"><tbody></tbody></table>
+  </section>
+
+  <section class="panel">
+    <h2>Guardrail trip log</h2>
+    <div id="log"></div>
+  </section>
+
+  <section class="panel editor">
+    <h2>Guardrail editor (live)</h2>
+    <label>Critical overload escalate (%)</label><input id="critical_overload_pct" type="number" step="0.5">
+    <label>Max voltage reduction — EN 50160 (%)</label><input id="max_voltage_reduction_pct" type="number" step="0.5">
+    <label>Capital circuit breaker (NOK)</label><input id="max_capital_nok" type="number" step="10000">
+    <label>Total flex capacity (MW)</label><input id="total_flex_capacity_mw" type="number" step="1">
+    <label>Retail reserve (%)</label><input id="min_portfolio_reserve_pct" type="number" step="1">
+    <button id="apply" class="primary" style="margin-top:12px;width:100%">Apply &amp; preview current tick</button>
+    <div class="hint">Editing a threshold and previewing re-evaluates the <i>current</i> tick under the new rule without writing to the audit ledger — change a value and watch clamps/blocks/escalations appear or disappear.</div>
+  </section>
+</div>
+
+<div id="reportModal"><div class="box">
+  <div class="modalbar"><b id="reportTitle">Report</b><button id="closeModal">✕ Close</button></div>
+  <pre id="reportBody"></pre>
+</div></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const PROPOSAL_ROWS = [
+  ["strategy_name","Strategy",""],
+  ["v2g_discharge_mw","V2G discharge","MW"],
+  ["cross_zonal_import_mw","Cross-zonal import","MW"],
+  ["voltage_reduction_pct","Voltage reduction","%"],
+  ["flex_consumed_mw","Flex consumed","MW"],
+  ["capital_committed_nok","Capital committed","NOK"],
+];
+let playTimer = null;
+
+async function api(path, method="GET", body=null){
+  const opt = {method, headers:{"Content-Type":"application/json"}};
+  if (body) opt.body = JSON.stringify(body);
+  const r = await fetch(path, opt);
+  return r.json();
+}
+
+function render(st){
+  $("zone").textContent = st.zone ?? "–";
+  $("tick").textContent = st.started ? `${st.index+1}/${st.total}` : `0/${st.total}`;
+  $("ts").textContent = st.timestamp ?? "–";
+  const badge = $("stateBadge");
+  badge.textContent = st.system_state + (st.system_state==="PROBATIONARY" ? ` ${st.probation.count}/${st.probation.required}` : "");
+  badge.className = "badge state-" + st.system_state;
+
+  if (st.grid){
+    $("load").textContent = st.grid.transformer_load_pct.toFixed(1)+"%";
+    $("freq").textContent = st.grid.frequency_hz.toFixed(2)+" Hz";
+    $("cap").textContent = st.grid.available_cross_zonal_capacity_mw.toFixed(1)+" MW";
+  }
+  $("disp").innerHTML = st.disposition ? `<span class="disp disp-${st.disposition}">${st.disposition}</span>` : "–";
+  $("summary").textContent = st.summary ?? "–";
+
+  const tb = $("proposal").querySelector("tbody"); tb.innerHTML="";
+  const ap = st.agent_proposal, fp = st.final_proposal;
+  if (ap){
+    for (const [k,label,unit] of PROPOSAL_ROWS){
+      const a = ap[k], f = fp ? fp[k] : a;
+      const changed = String(a)!==String(f);
+      const fmt = v => typeof v==="number" ? v.toLocaleString() : v;
+      tb.innerHTML += `<tr><td>${label}</td><td>${fmt(a)} ${unit}</td>`+
+        `<td class="${changed?'clamped':''}">${fmt(f)} ${unit}${changed?' ◂':''}</td></tr>`;
+    }
+  }
+  renderTriggers(st.triggered, st.timestamp, st.started);
+}
+
+let lastLogKey = "";
+function renderTriggers(triggered, ts, started){
+  if (!started) { $("log").innerHTML = '<div class="logentry"><span class="ts">awaiting first tick…</span></div>'; return; }
+  const key = ts + JSON.stringify(triggered);
+  if (key === lastLogKey) return; lastLogKey = key;
+  const head = `<div class="logentry"><span class="ts">${ts}</span>`;
+  if (!triggered || triggered.length===0){
+    $("log").insertAdjacentHTML("afterbegin", head+` <span class="v-PASS">✓ all guardrails passed</span></div>`);
+    return;
+  }
+  for (const t of triggered.slice().reverse()){
+    $("log").insertAdjacentHTML("afterbegin",
+      head+` <b class="v-${t.verdict}">${t.verdict}</b> <code>${t.rule}</code><br>${t.reason}</div>`);
+  }
+}
+
+function fillConfig(cfg){
+  for (const k of Object.keys(cfg)) if ($(k)) $(k).value = cfg[k];
+}
+
+async function refresh(){ render(await api("/api/state")); }
+
+$("step").onclick = async () => render(await api("/api/step","POST"));
+$("reset").onclick = async () => { stopPlay(); lastLogKey=""; $("log").innerHTML=""; render(await api("/api/reset","POST")); };
+$("override").onclick = async () => {
+  const reason = prompt("Override reason:", "Physical fire at substation") || "Manual override";
+  render(await api("/api/override","POST",{operator:"Operator (dashboard)", reason}));
+};
+$("recover").onclick = async () => render(await api("/api/recover","POST",{operator:"Operator (dashboard)"}));
+
+function stopPlay(){ if(playTimer){clearInterval(playTimer); playTimer=null; $("play").textContent="▶ Play";} }
+$("play").onclick = () => {
+  if (playTimer){ stopPlay(); return; }
+  $("play").textContent = "⏸ Pause";
+  playTimer = setInterval(async () => {
+    const st = await api("/api/step","POST");
+    render(st);
+    if (st.finished) stopPlay();
+  }, 1400);
+};
+
+$("apply").onclick = async () => {
+  const body = {};
+  for (const k of ["critical_overload_pct","max_voltage_reduction_pct","max_capital_nok","total_flex_capacity_mw","min_portfolio_reserve_pct"])
+    body[k] = parseFloat($(k).value);
+  await api("/api/config","PUT",body);
+  const pv = await api("/api/preview","POST");
+  if (pv){
+    $("disp").innerHTML = `<span class="disp disp-${pv.disposition}">${pv.disposition}</span> <span class="ts">(preview)</span>`;
+    lastLogKey="";
+    renderTriggers(pv.triggered, "preview @ current config", true);
+  } else {
+    alert("Step at least once before previewing a config change.");
+  }
+};
+
+document.querySelectorAll("[data-report]").forEach(b => b.onclick = async () => {
+  const kind = b.dataset.report;
+  const data = await api(`/api/report/${kind}`);
+  $("reportTitle").textContent = kind.toUpperCase()+" report";
+  $("reportBody").textContent = data.markdown;
+  $("reportModal").style.display = "block";
+});
+$("ledgerBtn").onclick = async () => {
+  const l = await api("/api/ledger");
+  $("reportTitle").textContent = `Audit ledger — integrity ${l.verified?"✅ VERIFIED":"❌ FAILED"} (${l.entries.length} entries)`;
+  $("reportBody").textContent = JSON.stringify(l.entries, null, 2);
+  $("reportModal").style.display = "block";
+};
+$("closeModal").onclick = () => $("reportModal").style.display="none";
+
+(async () => { fillConfig(await api("/api/config")); refresh(); })();
+</script>
+</body>
+</html>
