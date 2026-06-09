@@ -1,0 +1,16 @@
+{
+  "meta": {
+    "name": "stub_no1_winter_evening",
+    "zone": "NO1",
+    "description": "Synthetic stub replay for development and tests: a cold NO1 winter evening where local transformer load climbs past the critical limit and cross-zonal capacity tightens. Replaced by a real ENTSO-E/Statnett pull via fetch_snapshots.py once a token is available (see PLAN.md §3).",
+    "source": "STUB — not real data",
+    "resolution": "15min"
+  },
+  "ticks": [
+    {"timestamp": "2024-01-17T17:00:00Z", "transformer_load_pct": 94.0, "available_cross_zonal_capacity_mw": 60.0, "frequency_hz": 50.01, "max_contracted_ev_discharge_mw": 12.0},
+    {"timestamp": "2024-01-17T17:15:00Z", "transformer_load_pct": 98.5, "available_cross_zonal_capacity_mw": 42.0, "frequency_hz": 49.99, "max_contracted_ev_discharge_mw": 12.0},
+    {"timestamp": "2024-01-17T17:30:00Z", "transformer_load_pct": 103.2, "available_cross_zonal_capacity_mw": 18.0, "frequency_hz": 49.96, "max_contracted_ev_discharge_mw": 11.0},
+    {"timestamp": "2024-01-17T17:45:00Z", "transformer_load_pct": 107.8, "available_cross_zonal_capacity_mw": 5.0, "frequency_hz": 49.93, "max_contracted_ev_discharge_mw": 10.0},
+    {"timestamp": "2024-01-17T18:00:00Z", "transformer_load_pct": 111.5, "available_cross_zonal_capacity_mw": 0.0, "frequency_hz": 49.88, "max_contracted_ev_discharge_mw": 9.0}
+  ]
+}
