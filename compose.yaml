@@ -1,0 +1,14 @@
+# Convenience wrapper for running the standalone demonstrator on a laptop.
+#   docker compose up --build
+# then open http://localhost:8000
+services:
+  demo:
+    build: .
+    image: agentic-guardrails:local
+    ports:
+      - "8000:8000"
+    environment:
+      HOST: "0.0.0.0"
+      PORT: "8000"
+    # The demo runs fully offline against committed snapshots; no network needed at runtime.
+    restart: unless-stopped

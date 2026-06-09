@@ -1,0 +1,37 @@
+[project]
+name = "agentic-guardrails"
+version = "0.1.0"
+description = "Interactive demonstrator: guardrails for agentic AI on real Nordic grid data, with HITL override and incident reporting to Norwegian authorities."
+readme = "README.md"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.34",
+    "httpx>=0.28",
+    "jinja2>=3.1",
+    "pydantic>=2.10",
+]
+
+[project.scripts]
+guardrails-demo = "agentic_guardrails.app:run"
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "ruff>=0.9",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/agentic_guardrails"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"

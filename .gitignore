@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# uv / virtualenv
+.venv/
+
+# Environment / secrets (ENTSO-E token etc.)
+.env
+*.local
+
+# OS / editor
+.DS_Store
+*.swp
+
+# Snapshots are committed (small, deterministic replay data) — do NOT ignore snapshot/
