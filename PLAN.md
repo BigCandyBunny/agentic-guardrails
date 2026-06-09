@@ -228,14 +228,16 @@ agentic_guardrails/
 
 ## 11. Build phases (each independently demoable)
 
-1. **Skeleton + data:** repo, `fetch_snapshots.py`, replay clock, snapshot committed.
-   *(Buildable now against a tiny stub snapshot; real pull needs the token.)*
-2. **Guardrail engine + tests:** TDD the rule pipeline against the agent's proposals — pure
-   CLI, no UI yet.
-3. **State machine + override + probation + audit ledger.**
-4. **Incident reporters** (3 templates).
-5. **FastAPI + WebSocket + dashboard UI:** control room, trip log, editor, reports.
-6. **Guided scenario script + polish + README/runbook for presenters.**
+1. ✅ **Skeleton + data:** repo, replay loader, stub snapshot committed; Docker standalone.
+2. ✅ **Guardrail engine + tests:** TDD rule pipeline + agent + CLI scenario.
+3. ✅ **State machine + override + probation + audit ledger** (hash-chained, verifiable).
+4. ✅ **Incident reporters:** NVE/RME + REMIT and EU AI Act (Article 73), both illustrative.
+5. ✅ **FastAPI dashboard UI:** control room, trip log, live editor, reports (REST, not WS — see §9).
+6. ✅ **Polish:** `fetch_snapshots.py` (real ENTSO-E load), `RUNBOOK.md` presenter guide, CLI walkthroughs.
+
+**Status:** all phases delivered. 69 tests passing, ruff clean, Docker image builds & runs.
+Remaining real-world step: supply an ENTSO-E token and run `fetch_snapshots.py` to swap the stub
+for a real load curve (the live HTTP path is not exercised in CI — sanity-check on first token use).
 
 ---
 
