@@ -47,12 +47,19 @@ def health() -> dict[str, str]:
     return {"status": "ok", "version": __version__}
 
 
+# Never let the browser cache the dashboard: a stale index.html would keep running old JS
+# against a freshly rebuilt server (e.g. reports rendering as raw markdown after an upgrade).
+_NO_CACHE = {"Cache-Control": "no-store, must-revalidate"}
+
+
 @app.get("/", response_class=HTMLResponse, response_model=None)
 def index() -> Response:
     page = WEB_DIR / "index.html"
     if page.exists():
-        return FileResponse(page)
-    return HTMLResponse(f"<h1>Agentic Guardrails Demonstrator v{__version__}</h1>")
+        return FileResponse(page, headers=_NO_CACHE)
+    return HTMLResponse(
+        f"<h1>Agentic Guardrails Demonstrator v{__version__}</h1>", headers=_NO_CACHE
+    )
 
 
 @app.get("/api/state")

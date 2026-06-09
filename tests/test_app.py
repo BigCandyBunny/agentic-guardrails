@@ -29,6 +29,12 @@ def test_index_serves_html():
     assert "text/html" in resp.headers["content-type"]
 
 
+def test_index_is_not_cached():
+    # A stale cached dashboard would run old JS against a rebuilt server (e.g. markdown reports).
+    resp = client.get("/")
+    assert "no-store" in resp.headers.get("cache-control", "")
+
+
 def test_state_then_step():
     assert client.get("/api/state").json()["index"] == -1
     st = client.post("/api/step").json()
