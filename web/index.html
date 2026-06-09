@@ -57,8 +57,10 @@
     max-width:900px; margin:0 auto; height:100%; display:flex; flex-direction:column; }
   #reportModal pre { overflow:auto; padding:18px; margin:0; white-space:pre-wrap;
     font:12.5px/1.5 ui-monospace,Menlo,Consolas,monospace; }
+  #reportFrame { flex:1; width:100%; border:0; background:#fff; border-radius:0 0 10px 10px; }
   .modalbar { padding:10px 14px; border-bottom:1px solid var(--line); display:flex;
-    justify-content:space-between; align-items:center; }
+    justify-content:space-between; align-items:center; gap:10px; }
+  .modalbar .right { display:flex; gap:8px; align-items:center; }
 </style>
 </head>
 <body>
@@ -114,8 +116,15 @@
 </div>
 
 <div id="reportModal"><div class="box">
-  <div class="modalbar"><b id="reportTitle">Report</b><button id="closeModal">✕ Close</button></div>
-  <pre id="reportBody"></pre>
+  <div class="modalbar">
+    <b id="reportTitle">Report</b>
+    <span class="right">
+      <button id="downloadReport">⬇ Download .html</button>
+      <button id="closeModal">✕ Close</button>
+    </span>
+  </div>
+  <iframe id="reportFrame" title="report"></iframe>
+  <pre id="reportBody" style="display:none"></pre>
 </div></div>
 
 <script>
@@ -223,18 +232,43 @@ $("apply").onclick = async () => {
   }
 };
 
+let currentDownload = null;   // {filename, html} for the active report
+
+function showHtmlReport(title, html, filename){
+  $("reportTitle").textContent = title;
+  $("reportFrame").srcdoc = html;
+  $("reportFrame").style.display = "block";
+  $("reportBody").style.display = "none";
+  $("downloadReport").style.display = "inline-block";
+  currentDownload = {filename, html};
+  $("reportModal").style.display = "block";
+}
+function showTextModal(title, text){
+  $("reportTitle").textContent = title;
+  $("reportBody").textContent = text;
+  $("reportBody").style.display = "block";
+  $("reportFrame").style.display = "none";
+  $("downloadReport").style.display = "none";
+  currentDownload = null;
+  $("reportModal").style.display = "block";
+}
+
 document.querySelectorAll("[data-report]").forEach(b => b.onclick = async () => {
   const kind = b.dataset.report;
   const data = await api(`/api/report/${kind}`);
-  $("reportTitle").textContent = kind.toUpperCase()+" report";
-  $("reportBody").textContent = data.markdown;
-  $("reportModal").style.display = "block";
+  showHtmlReport(data.title || (kind.toUpperCase()+" report"), data.html, `incident-report-${kind}.html`);
 });
 $("ledgerBtn").onclick = async () => {
   const l = await api("/api/ledger");
-  $("reportTitle").textContent = `Audit ledger — integrity ${l.verified?"✅ VERIFIED":"❌ FAILED"} (${l.entries.length} entries)`;
-  $("reportBody").textContent = JSON.stringify(l.entries, null, 2);
-  $("reportModal").style.display = "block";
+  showTextModal(`Audit ledger — integrity ${l.verified?"✅ VERIFIED":"❌ FAILED"} (${l.entries.length} entries)`,
+    JSON.stringify(l.entries, null, 2));
+};
+$("downloadReport").onclick = () => {
+  if (!currentDownload) return;
+  const blob = new Blob([currentDownload.html], {type:"text/html"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = currentDownload.filename; a.click();
+  URL.revokeObjectURL(a.href);
 };
 $("closeModal").onclick = () => $("reportModal").style.display="none";
 

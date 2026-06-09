@@ -66,5 +66,9 @@ def test_ledger_and_reports():
     ledger = client.get("/api/ledger").json()
     assert ledger["verified"] is True
     assert len(ledger["entries"]) > 0
-    assert "ILLUSTRATIVE" in client.get("/api/report/nve").json()["markdown"]
-    assert "AI Act" in client.get("/api/report/eu").json()["markdown"]
+    nve = client.get("/api/report/nve").json()
+    assert "ILLUSTRATIVE" in nve["markdown"]
+    assert "<table>" in nve["html"] and nve["html"].startswith("<!doctype html>")
+    eu = client.get("/api/report/eu").json()
+    assert "AI Act" in eu["markdown"]
+    assert "<h1>" in eu["html"]

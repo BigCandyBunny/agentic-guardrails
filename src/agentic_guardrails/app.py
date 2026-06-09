@@ -102,24 +102,59 @@ def get_ledger() -> dict:
 
 @app.get("/api/report/nve")
 def get_nve_report() -> dict:
-    return {"markdown": SESSION.nve_report()}
+    return SESSION.report("nve")
 
 
 @app.get("/api/report/eu")
 def get_eu_report() -> dict:
-    return {"markdown": SESSION.eu_report()}
+    return SESSION.report("eu")
+
+
+def _maybe_open_browser(url: str) -> None:
+    """Open the system default browser shortly after launch (native runs only).
+
+    Uses the OS handler (xdg-open / open / start), so it lands in the real browser rather than an
+    editor's embedded viewer. Disabled in Docker via GUARDRAILS_OPEN_BROWSER=0 (a container can't
+    reach the host browser). Best-effort: never blocks or crashes the server.
+    """
+    if os.environ.get("GUARDRAILS_OPEN_BROWSER", "1").lower() in ("0", "false", "no", ""):
+        return
+    import threading
+    import webbrowser
+
+    def _open() -> None:
+        try:
+            webbrowser.open(url)
+        except Exception:
+            pass
+
+    threading.Timer(1.2, _open).start()
 
 
 def run() -> None:
     """Console-script / container entrypoint: launch uvicorn."""
     import uvicorn
 
-    uvicorn.run(
-        "agentic_guardrails.app:app",
-        host=os.environ.get("HOST", "127.0.0.1"),
-        port=int(os.environ.get("PORT", "8000")),
-        reload=False,
+    host = os.environ.get("HOST", "127.0.0.1")
+    port = int(os.environ.get("PORT", "8000"))
+    browser_enabled = os.environ.get("GUARDRAILS_OPEN_BROWSER", "1").lower() not in (
+        "0",
+        "false",
+        "no",
+        "",
     )
+    if browser_enabled:
+        # Native run: we know the real URL and open it.
+        url = f"http://localhost:{port}"
+        print(f"\n  Agentic Guardrails Demonstrator — opening {url} in your browser\n")
+        _maybe_open_browser(url)
+    else:
+        # Container run: the host port may be remapped, so don't assert a specific localhost URL.
+        print(
+            f"\n  Agentic Guardrails Demonstrator — listening on container port {port}; "
+            "open the mapped host port in your browser\n"
+        )
+    uvicorn.run("agentic_guardrails.app:app", host=host, port=port, reload=False)
 
 
 if __name__ == "__main__":

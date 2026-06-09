@@ -5,6 +5,7 @@ from agentic_guardrails.incident_reports import (
     ILLUSTRATIVE_BANNER,
     render_eu_ai_act_report,
     render_nve_remit_report,
+    report_to_html,
     summarize,
 )
 
@@ -111,3 +112,17 @@ def test_reports_are_deterministic():
     a = render_nve_remit_report(_incident_ledger(), generated_at="2026-06-09T12:00:00Z")
     b = render_nve_remit_report(_incident_ledger(), generated_at="2026-06-09T12:00:00Z")
     assert a == b
+
+
+# --- HTML rendering -----------------------------------------------------------------------
+
+
+def test_report_to_html_renders_tables_and_headings():
+    md = render_nve_remit_report(_incident_ledger(), generated_at="2026-06-09T12:00:00Z")
+    html = report_to_html(md, "NVE Report")
+    assert html.startswith("<!doctype html>")
+    assert "<title>NVE Report</title>" in html
+    assert "<h1>" in html
+    assert "<table>" in html  # the intervention table renders as a real HTML table
+    assert "<blockquote>" in html  # the ILLUSTRATIVE banner
+    assert "critical_overload" in html

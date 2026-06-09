@@ -30,9 +30,12 @@ WORKDIR /app
 COPY --from=builder --chown=appuser:appuser /app /app
 
 # Put the project venv on PATH.
+# GUARDRAILS_OPEN_BROWSER=0: a container can't open the host browser — the user opens the
+# mapped URL themselves.
 ENV PATH="/app/.venv/bin:$PATH" \
     HOST=0.0.0.0 \
-    PORT=8000
+    PORT=8000 \
+    GUARDRAILS_OPEN_BROWSER=0
 
 USER appuser
 EXPOSE 8000

@@ -22,7 +22,12 @@ from .audit_ledger import AuditLedger
 from .controller import SupervisedController
 from .data_replay import DEFAULT_SNAPSHOT, load_snapshot
 from .guardrails import evaluate
-from .incident_reports import ReportContext, render_eu_ai_act_report, render_nve_remit_report
+from .incident_reports import (
+    ReportContext,
+    render_eu_ai_act_report,
+    render_nve_remit_report,
+    report_to_html,
+)
 from .models import GuardrailConfig
 from .state_machine import OperatorStateMachine
 
@@ -174,3 +179,13 @@ class DemoSession:
 
     def eu_report(self) -> str:
         return render_eu_ai_act_report(self.ledger, self._context())
+
+    def report(self, kind: str) -> dict:
+        """Return a report as both raw markdown and rendered standalone HTML."""
+        if kind == "nve":
+            md, title = self.nve_report(), "NVE / RME Incident Report"
+        elif kind == "eu":
+            md, title = self.eu_report(), "EU AI Act Serious-Incident Report"
+        else:
+            raise ValueError(f"unknown report kind: {kind}")
+        return {"markdown": md, "html": report_to_html(md, title), "title": title}

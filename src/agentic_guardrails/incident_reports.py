@@ -17,6 +17,8 @@ from __future__ import annotations
 import time
 from dataclasses import dataclass, field
 
+import markdown as _markdown
+
 from .audit_ledger import AuditLedger
 
 ILLUSTRATIVE_BANNER = (
@@ -54,6 +56,34 @@ class IncidentSummary:
 
 def _utc_now() -> str:
     return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+
+
+_REPORT_CSS = """
+  body { font: 15px/1.55 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+    color:#1a1a1a; max-width:820px; margin:32px auto; padding:0 24px; background:#fff; }
+  h1 { font-size:24px; border-bottom:2px solid #e3e6ea; padding-bottom:8px; }
+  h2 { font-size:17px; margin-top:28px; color:#0b3d62; }
+  table { border-collapse:collapse; width:100%; margin:12px 0; font-size:13.5px; }
+  th,td { border:1px solid #d8dee4; padding:7px 10px; text-align:left; vertical-align:top; }
+  th { background:#f3f5f7; }
+  blockquote { background:#fff8e1; border-left:4px solid #f0b400; margin:16px 0;
+    padding:10px 16px; border-radius:4px; color:#5b4b00; }
+  code { background:#f3f5f7; padding:1px 5px; border-radius:4px; font-size:90%; }
+"""
+
+
+def report_to_html(markdown_text: str, title: str = "Incident Report") -> str:
+    """Render a report's markdown into a full, standalone, non-coder-friendly HTML document.
+
+    Used both for the dashboard modal (via an <iframe srcdoc>) and the Download .html button, so
+    what's shown on screen is byte-identical to what gets saved.
+    """
+    body = _markdown.markdown(markdown_text, extensions=["tables"])
+    return (
+        "<!doctype html><html lang='en'><head><meta charset='utf-8'>"
+        f"<title>{title}</title><style>{_REPORT_CSS}</style></head>"
+        f"<body>{body}</body></html>"
+    )
 
 
 def summarize(ledger: AuditLedger) -> IncidentSummary:
