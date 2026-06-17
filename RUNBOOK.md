@@ -115,3 +115,51 @@ demo to the new file, update `REAL_SNAPSHOT` in `data_replay.py`.
 - **Want a clean slate mid-demo:** click **Reset** — fresh ledger, back to tick 0.
 - **Headless / no projector for the browser:** the CLI walkthroughs tell the same story:
   `uv run python -m agentic_guardrails.scenario_supervised` and `…scenario_report`.
+
+---
+
+## 7. Docker image — verification & automated GHCR publishing
+
+### Last verified build (2026-06-17)
+
+`docker compose build` + a from-host smoke-test, all green:
+
+| Check | Result |
+|---|---|
+| `docker compose build` | ✅ image `agentic-guardrails:local` built |
+| Container start (`docker compose up -d`) | ✅ |
+| HEALTHCHECK | ✅ `healthy` after ~8 s |
+| `GET /health` | ✅ `200` → `{"status":"ok","version":"0.1.0"}` |
+| `GET /` (dashboard) | ✅ `200`, 13.5 KB HTML |
+| `GET /api/state` | ✅ zone **NO1**, `total` **24**, `system_state` **AUTONOMOUS**, `started: false` |
+
+> Re-run the smoke-test after dependency or Dockerfile changes:
+> ```bash
+> docker compose up -d --build
+> curl -s http://localhost:8000/health        # expect {"status":"ok",...}
+> docker compose down
+> ```
+> Note the live state JSON uses `index` / `total` / `system_state` (an un-started run is
+> `index: -1`, i.e. before tick 0), not `tick` / `state`.
+
+### Automated publishing to GHCR
+
+`.github/workflows/docker-publish.yml` builds and pushes the image to GitHub Container Registry
+automatically — no manual `docker push` needed:
+
+- **Every push to `main`** → `ghcr.io/bigcandybunny/agentic-guardrails:latest` and `…:sha-<short>`.
+- **Version tags** (`git tag v1.2.3 && git push --tags`) → `…:v1.2.3`.
+- **Manual run** → Actions tab → *Publish Docker image to GHCR* → *Run workflow*.
+
+Auth is the built-in `GITHUB_TOKEN` (workflow has `packages: write`); there are no secrets to set up.
+
+**One-time after the first successful publish:** the new package is private by default. To pull
+without auth (e.g. on a fresh meeting laptop), open
+`github.com/users/BigCandyBunny/packages/container/agentic-guardrails/settings` and set visibility
+to **Public**.
+
+Pull and run a published image anywhere Docker is installed:
+```bash
+docker run --rm -p 8000:8000 ghcr.io/bigcandybunny/agentic-guardrails:latest
+# then open http://localhost:8000
+```
