@@ -5,6 +5,7 @@ Nordic grid data, with a deterministic guardrail layer between it and anything t
 **Updated**: July 14, 2026
 
 @~/.claude/house/python.md
+@~/.claude/house/verification.md
 @~/.claude/house/git.md
 
 > **This file was written from a structural survey of the repo, not from having worked in it.**
