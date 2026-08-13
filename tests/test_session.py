@@ -30,9 +30,16 @@ def test_step_advances_and_returns_grid():
 
 def test_stepping_to_end_escalates_and_finishes():
     s = _new()
+    total = s.state()["total"]
+    # A zero-step session would make everything below vacuous: the loop would not
+    # run, st would stay None, and the test would pass having asserted nothing.
+    # pyright flagged it as an unsubscriptable None; the type error was the
+    # symptom, this is the defect.
+    assert total > 0, "session reports no steps — the assertions below would not run"
     st = None
-    for _ in range(s.state()["total"]):
+    for _ in range(total):
         st = s.step()
+    assert st is not None
     assert st["finished"] is True
     assert st["disposition"] == "HALT_AND_ESCALATE"  # last stub tick crosses 110%
 
@@ -40,6 +47,11 @@ def test_stepping_to_end_escalates_and_finishes():
 def test_step_at_end_is_noop():
     s = _new()
     total = s.state()["total"]
+    assert total > 0, "session reports no steps — the assertion below would not run"
+    # Bound before the loop: st was assigned only inside it, so it was
+    # "possibly unbound" to the type checker and genuinely unbound had the range
+    # ever been empty.
+    st = s.state()
     for _ in range(total + 5):  # over-step
         st = s.step()
     assert st["index"] == total - 1

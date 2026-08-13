@@ -1,0 +1,15 @@
+# Opt in to the shared hooks at ~/.claude/hooks/guard.py.
+# No file here (or a missing section) => that hook does nothing in this repo.
+
+[ci]
+# THE gate. .github/workflows/ci.yml runs this same command — one list invoked
+# by both, so the local gate and the CI gate cannot drift apart. That drift is
+# what shipped a push to aios having run ruff check and pytest but not ruff
+# format or pyright.
+#
+# `make check` = format lint typecheck test. If CI ever needs something this
+# target does not do, fix the target: a step in ci.yml that no make target
+# reproduces has forked the gate, and the hook would guard a subset while
+# reporting green.
+gate = "make check"
+timeout = 900

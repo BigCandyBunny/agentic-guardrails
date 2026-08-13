@@ -188,9 +188,7 @@ def render_nve_remit_report(
         lines.append("| Timestamp | Rule | Verdict | Reason |")
         lines.append("|---|---|---|---|")
         for i in s.interventions:
-            lines.append(
-                f"| {i['timestamp']} | `{i['rule']}` | {i['verdict']} | {i['reason']} |"
-            )
+            lines.append(f"| {i['timestamp']} | `{i['rule']}` | {i['verdict']} | {i['reason']} |")
     else:
         lines.append("_No guardrail interventions recorded._")
 
@@ -282,9 +280,13 @@ def render_eu_ai_act_report(
         "## 6. Corrective actions taken",
         "- Deterministic guardrail layer clamped/blocked non-compliant proposals automatically.",
         f"- Emergency override dropped the agent to a safe state ({s.ai_commands_rejected} AI "
-        "command(s) rejected while active)." if s.overrides else "- No override was required.",
+        "command(s) rejected while active)."
+        if s.overrides
+        else "- No override was required.",
         f"- Monitored probationary ramp-up ({s.probation_cycles} cycle(s)) before restoring "
-        "autonomy." if s.probation_cycles else "",
+        "autonomy."
+        if s.probation_cycles
+        else "",
         "",
         "## 7. Human oversight measures (Article 14)",
         "- Operator kill-switch (emergency override) available at all times.",
@@ -297,4 +299,3 @@ def render_eu_ai_act_report(
         "",
     ]
     return "\n".join(line for line in lines if line is not None)
-
