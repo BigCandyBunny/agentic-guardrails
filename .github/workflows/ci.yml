@@ -1,0 +1,46 @@
+# CI template — Python / uv.
+#
+# Copy to <repo>/.github/workflows/ci.yml and adjust ONLY the marked spots.
+# The gate itself is `make check`; if CI needs something that target does not do,
+# fix the target. A step here that no make target reproduces has forked the gate.
+#
+# See ~/.claude/house/ci.md for why each pinned thing is pinned.
+name: CI
+
+on:
+  # No branch filter on pull_request: four repos in this estate still default to
+  # `master`, and a `[main]` filter silently runs nothing on those.
+  pull_request:
+  push:
+    branches: [main, master]
+
+jobs:
+  gate:
+    name: Gate
+    runs-on: ubuntu-latest
+
+    # No service containers: the suite is unit tests with no external
+    # dependencies. Add them here if that stops being true.
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          # ADJUST to match the Dockerfile — and nothing else. Leaving this
+          # unset lets uv pick the newest interpreter satisfying requires-python;
+          # that is how aios ended up resolving against CPython 3.14.7, for which
+          # lxml ships no wheel, and failing on a source build for a week.
+          # Matches .python-version and the Dockerfile (python:3.13-slim-bookworm).
+          python-version: "3.13"
+
+      # No --extra dev: this repo declares pytest/ruff/pyright in the PEP 735
+      # [dependency-groups] block, which uv sync installs by default. aios needed
+      # the flag because it declared them in [project.optional-dependencies].
+      - name: Install dependencies
+        run: uv sync --frozen
+
+      # The gate. One command, the same one the pre-push hook runs.
+      - name: Gate
+        run: make check

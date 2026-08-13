@@ -18,6 +18,7 @@ guardrails-demo = "agentic_guardrails.app:run"
 
 [dependency-groups]
 dev = [
+    "pyright>=1.1.411",
     "pytest>=8.3",
     "ruff>=0.9",
 ]
