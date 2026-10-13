@@ -7,6 +7,9 @@ Nordic grid data, with a deterministic guardrail layer between it and anything t
 @~/.claude/house/python.md
 @~/.claude/house/verification.md
 @~/.claude/house/git.md
+@~/.claude/house/sdd.md           sprint specs
+@~/.claude/house/enforcement.md   the hooks behind .claude/guard.toml
+@~/.claude/house/ci.md            the gate contract
 
 > **This file was written from a structural survey of the repo, not from having worked in it.**
 > It records what is verifiably here. Correct it where it is thin — a CLAUDE.md that guesses is

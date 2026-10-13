@@ -13,3 +13,25 @@
 # reporting green.
 gate = "make check"
 timeout = 900
+
+# The rest of the declaration, added 2026-10-13. Since that day guard.py refuses
+# a guard.toml that leaves a section out: a missing section switched its hook
+# off silently, and this file had been [ci]-only. See ~/.claude/house/enforcement.md.
+
+[tdd]
+source = ["src"]
+
+[spec]
+# A behaviour-changing commit needs a sprint that is `Status: active` and whose
+# Decisions & learnings log was updated this session. No sprint exists yet:
+# create one with /sprint new and promote it before the first source edit.
+dir = "specs"
+# What changes NO behaviour, never a list of what counts as code.
+exempt = ["*.md", "specs/*", "tests/*", "test_*.py", "*_test.py", ".claude/*", ".gitignore"]
+
+[review]
+# `git push` carrying any of these needs a FINISHED adversary review this
+# session. The guardrail layer is the claim this repo exists to demonstrate: a
+# rule that passes what it should stop is the one bug that matters here.
+paths = ["src/*"]
+agents = ["adversary"]
